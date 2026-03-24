@@ -1,222 +1,416 @@
+// import 'package:application/auth/forgot%20password/reset_password.dart';
 // import 'package:flutter/material.dart';
-// import 'edit_profile.dart';
-// import 'language.dart';
-// import 'profile.dart';
-// import 'notifications_settings.dart';
-// import 'privacy.dart';
-// import 'support.dart';
+// import 'package:flutter/services.dart';
+// import '../Sign Up/create_password.dart';
+// import 'package:http/http.dart' as http;
+// import 'dart:convert';
 
-// class SettingsScreen extends StatelessWidget {
-//   const SettingsScreen({super.key});
+// enum OTPPurpose { signup, forgotPassword }
+
+// class VerifyAccountScreen extends StatefulWidget {
+//   final OTPPurpose purpose;
+//   final String userContact;
+
+//   const VerifyAccountScreen({
+//     super.key,
+//     required this.purpose,
+//     required this.userContact,
+//   });
+
+//   @override
+//   State<VerifyAccountScreen> createState() => _VerifyAccountScreenState();
+// }
+
+// class _VerifyAccountScreenState extends State<VerifyAccountScreen> {
+//   final List<TextEditingController> _controllers = List.generate(
+//     6,
+//     (index) => TextEditingController(),
+//   );
+//   final List<FocusNode> _focusNodes = List.generate(6, (index) => FocusNode());
+
+//   bool _isLoading = false;
+//   bool _hasAttempted = false;
+//   bool _isSuccess = false;
+//   String _message = '';
+
+//   @override
+//   void dispose() {
+//     for (var controller in _controllers) {
+//       controller.dispose();
+//     }
+//     for (var node in _focusNodes) {
+//       node.dispose();
+//     }
+//     super.dispose();
+//   }
 
 //   @override
 //   Widget build(BuildContext context) {
+//     // 1. السيستم الموحد للـ Responsive (المعادلة الذهبية)
+//     final double screenWidth = MediaQuery.of(context).size.width;
+//     final bool isTablet = screenWidth >= 600;
+//     final double scaleFactor =
+//         isTablet ? (screenWidth / 500) : (screenWidth / 375);
+
+//     final String title =
+//         widget.purpose == OTPPurpose.signup
+//             ? 'Verify Your Account'
+//             : 'Reset Password';
+//     final String subTitle =
+//         widget.purpose == OTPPurpose.signup
+//             ? "Please enter the code to verify your account"
+//             : "Please enter the 6 digit code sent to";
+
 //     return Scaffold(
-//       backgroundColor: const Color(0xFFF8FAFF),
-//       appBar: AppBar(
-//         backgroundColor: Colors.transparent,
-//         elevation: 0,
-//         title: const Text(
-//           'Settings',
-//           style: TextStyle(color: Color(0xFF0E1A34), fontWeight: FontWeight.bold, fontSize: 20),
-//         ),
-//         centerTitle: true,
-//       ),
-//       body: SingleChildScrollView(
-//         padding: const EdgeInsets.symmetric(horizontal: 20),
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
+//       backgroundColor: const Color(0xFFF8FAff),
+//       body: SafeArea(
+//         child: Stack(
 //           children: [
-
-//             const SizedBox(height: 10),
-//             const Divider(
-//               height: 1,
-//               thickness: 1.5,
-//               color: Color(0xFFD5D5D5),
-//               indent: 40,
-//               endIndent: 40,
-//             ),
-
-//             const SizedBox(height: 20),
-
-//             /// --- 1. Profile Section ---
-//             Container(
-//               padding: const EdgeInsets.all(16),
-//               decoration: BoxDecoration(
-//                 color: Colors.white,
-//                 borderRadius: BorderRadius.circular(20),
-//                 boxShadow: [
-//                   BoxShadow(
-//                     color: Colors.black.withOpacity(0.03),
-//                     blurRadius: 10,
-//                     offset: const Offset(0, 5),
-//                   ),
-//                 ],
-//               ),
-//               child: Row(
-//                 children: [
-//                   /// Image (deleted)
-//                   // const CircleAvatar(
-//                   //   radius: 30,
-//                   //   backgroundImage: AssetImage('assets/images/woman.jpg'), // تأكدي من المسار
-//                   // ),
-//                   const SizedBox(width: 15),
-//                   const Expanded(
-//                     child: Column(
-//                       crossAxisAlignment: CrossAxisAlignment.start,
-//                       children: [
-//                         Text('Menna Ahmed', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0E1A34))),
-//                         Text('menna@example.com', style: TextStyle(fontSize: 13, color: Color(0xFF8A94A6))),
-//                       ],
+//             /// زر الرجوع (بنفس الستايل الموحد لصفحات الـ Auth)
+//             Positioned(
+//               top: 10 * scaleFactor,
+//               left: 10 * scaleFactor,
+//               child: ClipOval(
+//                 child: Material(
+//                   color: Colors.transparent,
+//                   child: InkWell(
+//                     onTap: () => Navigator.pop(context),
+//                     child: Padding(
+//                       padding: EdgeInsets.all(8 * scaleFactor),
+//                       child: Icon(
+//                         Icons.arrow_back_ios,
+//                         size: 20 * scaleFactor,
+//                         color: const Color(0xFF0E1A34),
+//                       ),
 //                     ),
 //                   ),
-//                   // Arrow back
-//                   IconButton(
-//                     onPressed: () {
-//                       Navigator.of(context, rootNavigator: true).push(
-//                         MaterialPageRoute(builder: (context) => const ProfileScreen()),
-//                       );
-//                     },
-//                     icon: const Icon(Icons.arrow_forward_ios, size: 18, color: Color(0xFF3A80F5)),
-//                   ),
-//                 ],
-//               ),
-//             ),
-
-//             const SizedBox(height: 25),
-
-//             /// --- 2. Account Settings Group ---
-//             _buildSectionTitle('Account Settings'),
-//             _buildSettingsGroup([
-//               _buildSettingsItem(
-//                 icon: Icons.person_outline,
-//                 iconColor: Colors.blue,
-//                 title: 'Edit Profile',
-//                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const EditProfileScreen())),
-//               ),
-//               _buildSettingsItem(
-//                 icon: Icons.language_outlined,
-//                 iconColor: Colors.orange,
-//                 title: 'Language',
-//                 trailingText: 'English',
-//                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const LanguageScreen())),
-//               ),
-//               _buildSettingsItem(
-//                 icon: Icons.notifications_none_outlined,
-//                 iconColor: Colors.purple,
-//                 title: 'Notifications',
-//                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationSettingsScreen())),
-//               ),
-//             ]),
-
-//             const SizedBox(height: 20),
-
-//             /// --- 3. Privacy & Support Group ---
-//             _buildSectionTitle('More Options'),
-//             _buildSettingsGroup([
-//               _buildSettingsItem(
-//                 icon: Icons.lock_outline,
-//                 iconColor: Colors.green,
-//                 title: 'Privacy Policy',
-//                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const PrivacyScreen())),
-//               ),
-//               _buildSettingsItem(
-//                 icon: Icons.help_outline,
-//                 iconColor: Colors.teal,
-//                 title: 'Support & FAQ',
-//                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SupportScreen())),
-//               ),
-//             ]),
-
-//             const SizedBox(height: 35),
-
-//             /// --- 4. Logout Button ---
-//             InkWell(
-//               onTap: () {
-//                 // TODO : سيتم إضافة كود تسجيل الخروج هنا
-//               },
-//               borderRadius: BorderRadius.circular(15),
-//               child: Container(
-//                 width: double.infinity,
-//                 padding: const EdgeInsets.symmetric(vertical: 15),
-//                 decoration: BoxDecoration(
-//                   color: const Color(0xFFFFEBEB),
-//                   borderRadius: BorderRadius.circular(42),
-//                 ),
-//                 child: const Row(
-//                   mainAxisAlignment: MainAxisAlignment.center,
-//                   children: [
-//                     Icon(Icons.logout, color: Colors.red, size: 20),
-//                     SizedBox(width: 10),
-//                     Text(
-//                       'Logout',
-//                       style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 16),
-//                     ),
-//                   ],
 //                 ),
 //               ),
 //             ),
-//             const SizedBox(height: 30),
+
+//             /// الكارت الأبيض
+//             Center(
+//               child: SingleChildScrollView(
+//                 physics: const BouncingScrollPhysics(),
+//                 child: Padding(
+//                   padding: EdgeInsets.symmetric(
+//                     horizontal: 24 * scaleFactor,
+//                     vertical: 20 * scaleFactor,
+//                   ),
+//                   child: ConstrainedBox(
+//                     constraints: BoxConstraints(
+//                       maxWidth: (isTablet ? 420 : screenWidth) * scaleFactor,
+//                     ),
+//                     child: Container(
+//                       padding: EdgeInsets.symmetric(
+//                         horizontal: 24 * scaleFactor,
+//                         vertical: 40 * scaleFactor,
+//                       ),
+//                       decoration: BoxDecoration(
+//                         color: Colors.white,
+//                         borderRadius: BorderRadius.circular(28 * scaleFactor),
+//                         boxShadow: [
+//                           BoxShadow(
+//                             color: const Color(0xFF3E3E3E).withOpacity(0.08),
+//                             blurRadius: 40 * scaleFactor,
+//                             offset: Offset(0, 10 * scaleFactor),
+//                           ),
+//                         ],
+//                       ),
+//                       child: Column(
+//                         mainAxisSize: MainAxisSize.min,
+//                         children: [
+//                           /// Logo
+//                           Image.asset(
+//                             'assets/images/Logo.png',
+//                             height: 80 * scaleFactor,
+//                             errorBuilder:
+//                                 (context, error, stackTrace) => Icon(
+//                                   Icons.verified_user_outlined,
+//                                   size: 75 * scaleFactor,
+//                                   color: const Color(0xFF2563EB),
+//                                 ),
+//                           ),
+
+//                           SizedBox(height: 30 * scaleFactor),
+
+//                           /// Title
+//                           Text(
+//                             title,
+//                             textAlign: TextAlign.center,
+//                             style: TextStyle(
+//                               fontSize: 22 * scaleFactor,
+//                               fontWeight: FontWeight.w800,
+//                               color: const Color(0xFF0E1A34),
+//                             ),
+//                           ),
+
+//                           SizedBox(height: 8 * scaleFactor),
+
+//                           /// Subtitle
+//                           Text(
+//                             subTitle,
+//                             textAlign: TextAlign.center,
+//                             style: TextStyle(
+//                               fontSize: 13 * scaleFactor,
+//                               color: const Color(0xFF64748B),
+//                               fontWeight: FontWeight.w500,
+//                             ),
+//                           ),
+//                           Text(
+//                             widget.userContact,
+//                             style: TextStyle(
+//                               fontSize: 14 * scaleFactor,
+//                               fontWeight: FontWeight.w700,
+//                               color: const Color(0xFF0E1A34),
+//                             ),
+//                           ),
+
+//                           SizedBox(height: 32 * scaleFactor),
+
+//                           /// --- OTP Row ---
+//                           Row(
+//                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                             children: List.generate(
+//                               6,
+//                               (index) =>
+//                                   _buildOtpBox(index, scaleFactor, isTablet),
+//                             ),
+//                           ),
+
+//                           SizedBox(height: _hasAttempted ? 16 * scaleFactor : 32 * scaleFactor),
+
+//                           if (_hasAttempted) ...[
+//                             Text(
+//                               _message,
+//                               textAlign: TextAlign.center,
+//                               style: TextStyle(
+//                                 color: _isSuccess ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+//                                 fontSize: 13 * scaleFactor,
+//                                 fontWeight: FontWeight.w500,
+//                               ),
+//                             ),
+//                             if (!_isSuccess) ...[
+//                               SizedBox(height: 8 * scaleFactor),
+//                               InkWell(
+//                                 onTap: () { /* resend logic */ },
+//                                 child: Text(
+//                                   'resend code',
+//                                   style: TextStyle(
+//                                     color: const Color(0xFF2563EB),
+//                                     fontWeight: FontWeight.w600,
+//                                     fontSize: 13 * scaleFactor,
+//                                     decoration: TextDecoration.underline,
+//                                     decorationColor: const Color(0xFF2563EB),
+//                                   ),
+//                                 ),
+//                               ),
+//                             ],
+//                             SizedBox(height: 16 * scaleFactor),
+//                           ],
+
+//                           /// Verify Button
+//                           _buildVerifyButton(context, scaleFactor),
+
+//                           /// Resend Code
+//                           if (!_hasAttempted && !_isLoading) ...[
+//                             SizedBox(height: 24 * scaleFactor),
+//                             Row(
+//                               mainAxisAlignment: MainAxisAlignment.center,
+//                               children: [
+//                                 Text(
+//                                   "Didn't receive code? ",
+//                                   style: TextStyle(
+//                                     color: const Color(0xFF64748B),
+//                                     fontSize: 13 * scaleFactor,
+//                                   ),
+//                                 ),
+//                                 TextButton(
+//                                   onPressed: () {
+//                                     /* TODO: Resend Logic */
+//                                   },
+//                                   style: TextButton.styleFrom(
+//                                     padding: EdgeInsets.zero,
+//                                   ),
+//                                   child: Text(
+//                                     'Resend',
+//                                     style: TextStyle(
+//                                       color: const Color(0xFF2563EB),
+//                                       fontWeight: FontWeight.w700,
+//                                       fontSize: 13 * scaleFactor,
+//                                     ),
+//                                   ),
+//                                 ),
+//                               ],
+//                             ),
+//                           ],
+//                         ],
+//                       ),
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//             ),
 //           ],
 //         ),
 //       ),
 //     );
 //   }
 
-//   /// عنوان القسم (مثل Account Settings)
-//   Widget _buildSectionTitle(String title) {
-//     return Padding(
-//       padding: const EdgeInsets.only(left: 5, bottom: 10),
-//       child: Text(
-//         title,
-//         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF8A94A6)),
-//       ),
-//     );
-//   }
+//   Widget _buildOtpBox(int index, double scale, bool isTablet) {
+//     final Color borderColor = _hasAttempted
+//         ? (_isSuccess ? const Color(0xFF10B981) : const Color(0xFFEF4444))
+//         : const Color(0xFFE2E8F0);
 
-//   /// حاوية لتجميع العناصر (مثل الكارت)
-//   Widget _buildSettingsGroup(List<Widget> items) {
 //     return Container(
+//       width: (isTablet ? 42 : 45) * scale,
+//       height: (isTablet ? 50 : 54) * scale,
 //       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(20),
-//         border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+//         color: const Color(0xFFF1F5F9).withOpacity(0.5),
+//         borderRadius: BorderRadius.circular(12 * scale),
+//         border: Border.all(color: borderColor, width: 1.5 * scale),
 //       ),
-//       child: Column(children: items),
+//       child: Center(
+//         child: TextField(
+//           controller: _controllers[index],
+//           focusNode: _focusNodes[index],
+//           textAlign: TextAlign.center,
+//           style: TextStyle(
+//             fontSize: 20 * scale,
+//             fontWeight: FontWeight.bold,
+//             color: const Color(0xFF0E1A34),
+//           ),
+//           keyboardType: TextInputType.number,
+//           inputFormatters: [
+//             LengthLimitingTextInputFormatter(1),
+//             FilteringTextInputFormatter.digitsOnly,
+//           ],
+//           onChanged: (value) {
+//             if (value.isNotEmpty) {
+//               if (index < 5) {
+//                 _focusNodes[index + 1].requestFocus();
+//               } else {
+//                 _focusNodes[index].unfocus();
+//               }
+//             } else if (value.isEmpty && index > 0) {
+//               // الرجوع للخلف عند المسح
+//               _focusNodes[index - 1].requestFocus();
+//             }
+//           },
+//           decoration: const InputDecoration(
+//             border: InputBorder.none,
+//             isDense: true,
+//             contentPadding: EdgeInsets.zero,
+//           ),
+//         ),
+//       ),
 //     );
 //   }
 
-//   /// عنصر واحد في القائمة
-//   Widget _buildSettingsItem({
-//     required IconData icon,
-//     required Color iconColor,
-//     required String title,
-//     String? trailingText,
-//     required VoidCallback onTap,
-//   }) {
-//     return ListTile(
-//       leading: Container(
-//         padding: const EdgeInsets.all(8),
+//   Future<void> _verifyOtp() async {
+//     FocusScope.of(context).unfocus();
+
+//     final fullOtpCode = _controllers.map((c) => c.text).join();
+//     if (fullOtpCode.length < 6) return;
+
+//     setState(() {
+//       _isLoading = true;
+//       _hasAttempted = false;
+//     });
+
+//     try {
+//       final response = await http.post(
+//         Uri.parse('https://toothlike-intermetatarsal-avah.ngrok-free.dev/api/verify-otp/patient'),
+//         headers: {'Content-Type': 'application/json'},
+//         body: jsonEncode({
+//           'identity': widget.userContact,
+//           'otp': fullOtpCode,
+//         }),
+//       );
+
+//       final data = jsonDecode(response.body);
+//       final resetToken = data['reset_token'] ?? '';
+
+//       if (!mounted) return;
+
+//       setState(() {
+//         _hasAttempted = true;
+//         _isSuccess = data['success'] == true;
+//         if (_isSuccess) {
+//           _message = 'Accepted';
+//         } else {
+//           _message = 'Incorrect code. Please try again';
+//         }
+//       });
+
+//       if (_isSuccess) {
+//         Future.delayed(const Duration(seconds: 1), () {
+//           if (!mounted) return;
+//           if (widget.purpose == OTPPurpose.signup) {
+//             Navigator.push(context, MaterialPageRoute(builder: (context) => CreatePasswordScreen(resetToken: resetToken)));
+//           } else {
+//             Navigator.push(context, MaterialPageRoute(builder: (context) => ResetPasswordScreen(resetToken: resetToken)));
+//           }
+//         });
+//       }
+//     } catch (e) {
+//       if (!mounted) return;
+//       setState(() {
+//         _hasAttempted = true;
+//         _isSuccess = false;
+//         _message = 'An error occurred. Please try again.';
+//       });
+//     } finally {
+//       if (mounted) {
+//         setState(() {
+//           _isLoading = false;
+//         });
+//       }
+//     }
+//   }
+
+//   Widget _buildVerifyButton(BuildContext context, double scale) {
+//     return InkWell(
+//       onTap: _isLoading ? null : _verifyOtp,
+//       child: Container(
+//         width: double.infinity,
+//         height: 54 * scale,
 //         decoration: BoxDecoration(
-//           color: iconColor.withOpacity(0.1),
-//           borderRadius: BorderRadius.circular(10),
+//           gradient: LinearGradient(
+//             colors: _isLoading
+//                 ? [const Color(0xFF93C5FD), const Color(0xFF60A5FA)]
+//                 : const [Color(0xFF2563EB), Color(0xFF3B82F6)],
+//           ),
+//           borderRadius: BorderRadius.circular(14 * scale),
+//           boxShadow: [
+//             if (!_isLoading)
+//               BoxShadow(
+//                 color: const Color(0xFF2563EB).withOpacity(0.25),
+//                 blurRadius: 15 * scale,
+//                 offset: Offset(0, 6 * scale),
+//               ),
+//           ],
 //         ),
-//         child: Icon(icon, color: iconColor, size: 22),
+//         child: Center(
+//           child: _isLoading
+//               ? SizedBox(
+//                   height: 24 * scale,
+//                   width: 24 * scale,
+//                   child: const CircularProgressIndicator(
+//                     color: Colors.white,
+//                     strokeWidth: 2.5,
+//                   ),
+//                 )
+//               : Text(
+//                   'Verify Code',
+//                   style: TextStyle(
+//                     color: Colors.white,
+//                     fontWeight: FontWeight.bold,
+//                     fontSize: 16 * scale,
+//                   ),
+//                 ),
+//         ),
 //       ),
-//       title: Text(
-//         title,
-//         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Color(0xFF0E1A34)),
-//       ),
-//       trailing: Row(
-//         mainAxisSize: MainAxisSize.min,
-//         children: [
-//           if (trailingText != null)
-//             Text(trailingText, style: const TextStyle(color: Color(0xFF8A94A6), fontSize: 13)),
-//           const SizedBox(width: 5),
-//           const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFFD1D5DB)),
-//         ],
-//       ),
-//       onTap: onTap,
 //     );
 //   }
 // }

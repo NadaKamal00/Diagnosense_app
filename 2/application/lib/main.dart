@@ -14,10 +14,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 void main() {
   runApp(
-    DevicePreview(
-      enabled: !kReleaseMode,
-      builder: (context) => const MyApp(),
-    ),
+    DevicePreview(enabled: !kReleaseMode, builder: (context) => const MyApp()),
   );
 }
 
@@ -37,7 +34,9 @@ class MyApp extends StatelessWidget {
           theme: ThemeData(
             scaffoldBackgroundColor: const Color(0xFFF8FAFF),
             textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
-            colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3B82F6)),
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF3B82F6),
+            ),
             useMaterial3: true,
           ),
           locale: DevicePreview.locale(context),

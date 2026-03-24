@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import '../login_screen.dart';
 
-class ResetPasswordScreen extends StatefulWidget {
-  const ResetPasswordScreen({super.key});
+class CreatePasswordScreen extends StatefulWidget {
+  const CreatePasswordScreen({super.key});
 
   @override
-  State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+  State<CreatePasswordScreen> createState() => _CreatePasswordScreenState();
 }
 
-class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
   final TextEditingController _newPasswordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
   bool _isNewPasswordObscured = true;
   bool _isConfirmPasswordObscured = true;
@@ -28,7 +29,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     // 1. نظام الـ Responsive الموحد (500 للتابلت / 375 للموبايل)
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isTablet = screenWidth >= 600;
-    final double scaleFactor = isTablet ? (screenWidth / 500) : (screenWidth / 375);
+    final double scaleFactor =
+        isTablet ? (screenWidth / 500) : (screenWidth / 375);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFF),
@@ -36,7 +38,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            /// زر الرجوع (Back Button)
+            /// زر الرجوع الموحد
             Positioned(
               top: 10 * scaleFactor,
               left: 10 * scaleFactor,
@@ -50,11 +52,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               ),
             ),
 
-            /// --- المحتوى المتمركز (The Card) ---
+            /// الكارت المركزي
             Center(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(horizontal: 22 * scaleFactor, vertical: 20 * scaleFactor),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 22 * scaleFactor,
+                  vertical: 20 * scaleFactor,
+                ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: isTablet ? 450 * scaleFactor : screenWidth,
@@ -65,12 +70,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       vertical: 35 * scaleFactor,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white, // أبيض صريح لإبراز قوة الظل
+                      color: Colors.white, // أبيض صريح لإبراز الظل
                       borderRadius: BorderRadius.circular(29 * scaleFactor),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF3E3E3E).withOpacity(0.15),
-                          blurRadius: 53.7 * scaleFactor,
+                          color: const Color(0xFF3E3E3E).withOpacity(0.12),
+                          blurRadius: 50 * scaleFactor,
                           spreadRadius: -3,
                           offset: Offset(0, 10 * scaleFactor),
                         ),
@@ -83,15 +88,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         Image.asset(
                           'assets/images/Logo.png',
                           height: 82 * scaleFactor,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Icon(Icons.refresh_rounded, size: 80 * scaleFactor, color: const Color(0xFF3B82F6)),
+                          errorBuilder:
+                              (context, error, stackTrace) => Icon(
+                                Icons.lock_person_rounded,
+                                size: 80 * scaleFactor,
+                                color: const Color(0xFF3B82F6),
+                              ),
                         ),
 
                         SizedBox(height: 30 * scaleFactor),
 
                         /// Title
                         Text(
-                          'Reset Password',
+                          'Create Password',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 24 * scaleFactor,
@@ -102,9 +111,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
                         SizedBox(height: 8 * scaleFactor),
 
-                        /// Subtitle
+                        /// SubTitle
                         Text(
-                          "Your new password must be different from previously used passwords.",
+                          "Create a password to log in",
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14 * scaleFactor,
@@ -115,13 +124,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
                         SizedBox(height: 25 * scaleFactor),
 
-                        /// New Password Field
+                        /// Password Field
                         _buildPasswordField(
-                          hint: 'New Password',
+                          hint: 'Password',
                           controller: _newPasswordController,
                           isObscured: _isNewPasswordObscured,
                           scale: scaleFactor,
-                          onIconPressed: () => setState(() => _isNewPasswordObscured = !_isNewPasswordObscured),
+                          onIconPressed:
+                              () => setState(
+                                () =>
+                                    _isNewPasswordObscured =
+                                        !_isNewPasswordObscured,
+                              ),
                         ),
 
                         SizedBox(height: 12 * scaleFactor),
@@ -132,10 +146,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           controller: _confirmPasswordController,
                           isObscured: _isConfirmPasswordObscured,
                           scale: scaleFactor,
-                          onIconPressed: () => setState(() => _isConfirmPasswordObscured = !_isConfirmPasswordObscured),
+                          onIconPressed:
+                              () => setState(
+                                () =>
+                                    _isConfirmPasswordObscured =
+                                        !_isConfirmPasswordObscured,
+                              ),
                         ),
 
-                        /// Error Message (if exists)
+                        /// Error Message
                         if (_errorMessage != null)
                           Padding(
                             padding: EdgeInsets.only(top: 15 * scaleFactor),
@@ -151,13 +170,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
                         SizedBox(height: 30 * scaleFactor),
 
-                        /// Main Button: Reset Password
-                        _buildResetButton(context, scaleFactor),
-
-                        SizedBox(height: 12 * scaleFactor),
-
-                        /// Outline Button: Cancel
-                        _buildCancelButton(context, scaleFactor),
+                        /// Main Button: Create Password
+                        _buildCreateButton(context, scaleFactor),
                       ],
                     ),
                   ),
@@ -184,18 +198,27 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       style: TextStyle(fontSize: 15 * scale),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyle(color: const Color(0xFF8A94A6), fontSize: 15 * scale),
+        hintStyle: TextStyle(
+          color: const Color(0xFF8A94A6),
+          fontSize: 15 * scale,
+          fontWeight: FontWeight.w400,
+        ),
         suffixIcon: IconButton(
           onPressed: onIconPressed,
           icon: Icon(
-            isObscured ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            isObscured
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
             color: const Color(0xFF939393),
             size: 20 * scale,
           ),
         ),
         filled: true,
-        fillColor: const Color(0xFFF8FAFF), // خلفية خفيفة للحقل ليميزه عن الكارت الأبيض
-        contentPadding: EdgeInsets.symmetric(horizontal: 20 * scale, vertical: 18 * scale),
+        fillColor: const Color(0xFFF8FAFF),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 20 * scale,
+          vertical: 18 * scale,
+        ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12 * scale),
           borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1),
@@ -208,17 +231,22 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     );
   }
 
-  /// --- Reset Button Builder ---
-  Widget _buildResetButton(BuildContext context, double scale) {
+  /// --- Create Button Builder ---
+  Widget _buildCreateButton(BuildContext context, double scale) {
     return GestureDetector(
       onTap: () {
-        if (_newPasswordController.text.isEmpty) {
-          setState(() => _errorMessage = "Please enter a new password");
-        } else if (_newPasswordController.text != _confirmPasswordController.text) {
+        if (_newPasswordController.text.isEmpty ||
+            _confirmPasswordController.text.isEmpty) {
+          setState(() => _errorMessage = "Please fill in all fields");
+        } else if (_newPasswordController.text !=
+            _confirmPasswordController.text) {
           setState(() => _errorMessage = "Passwords do not match");
         } else {
-          // Success Logic
-          Navigator.push(context, MaterialPageRoute(builder: (context) => const LoginScreen()));
+          // Success Navigation
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const LoginScreen()),
+          );
         }
       },
       child: Container(
@@ -234,33 +262,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF2563EB).withOpacity(0.25),
-              blurRadius: 12 * scale,
-              offset: Offset(0, 5 * scale),
-            )
+              blurRadius: 15 * scale,
+              offset: Offset(0, 6 * scale),
+            ),
           ],
         ),
         child: Center(
           child: Text(
-            'Reset Password',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16 * scale),
+            'Create Password',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 16 * scale,
+            ),
           ),
         ),
-      ),
-    );
-  }
-
-  /// --- Cancel Button Builder ---
-  Widget _buildCancelButton(BuildContext context, double scale) {
-    return OutlinedButton(
-      onPressed: () => Navigator.pop(context),
-      style: OutlinedButton.styleFrom(
-        minimumSize: Size(double.infinity, 52 * scale),
-        side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12 * scale)),
-      ),
-      child: Text(
-        'Cancel',
-        style: TextStyle(color: const Color(0xFF4B5563), fontWeight: FontWeight.w600, fontSize: 15 * scale),
       ),
     );
   }

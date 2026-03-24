@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import '../login_screen.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class CreatePasswordScreen extends StatefulWidget {
-  const CreatePasswordScreen({super.key});
+  final String resetToken;
+
+  const CreatePasswordScreen({super.key, required this.resetToken});
 
   @override
   State<CreatePasswordScreen> createState() => _CreatePasswordScreenState();
@@ -15,6 +19,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
   bool _isNewPasswordObscured = true;
   bool _isConfirmPasswordObscured = true;
   String? _errorMessage;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -165,6 +170,101 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
     );
   }
 
+  Future<void> _handleCreatePassword() async {
+    // Dismiss keyboard
+    FocusScope.of(context).unfocus();
+
+    // CLIENT-SIDE VALIDATION FIRST
+    final password = _newPasswordController.text;
+    final confirmPassword = _confirmPasswordController.text;
+
+    if (password != confirmPassword) {
+      setState(() => _errorMessage = "Password confirmation does not match.");
+      return;
+    }
+
+    if (password.isEmpty || confirmPassword.isEmpty) {
+      setState(() => _errorMessage = "Please fill in all fields.");
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final response = await http.post(
+        Uri.parse('https://toothlike-intermetatarsal-avah.ngrok-free.dev/api/reset-password/patient'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'reset_token': widget.resetToken,
+          'password': password,
+          'password_confirmation': confirmPassword,
+        }),
+      );
+
+      final data = jsonDecode(response.body);
+      
+      // Debug print for backend response
+      debugPrint("Reset Password Response: ${response.body}");
+
+      if (!mounted) return;
+
+      if (data['success'] == true) {
+        // Clear fields
+        _newPasswordController.clear();
+        _confirmPasswordController.clear();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Password has been reset successfully."),
+            backgroundColor: Colors.green,
+          ),
+        );
+
+        // Navigate to LoginScreen and clear stack
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
+          (route) => false,
+        );
+      } else {
+        String msg = data['message'] ?? "An error occurred.";
+        
+        // Extract specific validation messages if 'errors' object exists
+        if (data['errors'] != null) {
+          if (data['errors'] is Map) {
+            final errors = data['errors'] as Map;
+            
+            // Priority: Explicitly drill down into data -> errors -> password -> [0]
+            if (errors.containsKey('password') && errors['password'] is List && (errors['password'] as List).isNotEmpty) {
+              msg = (errors['password'] as List).first.toString();
+            } else if (errors.isNotEmpty) {
+              final firstError = errors.values.first;
+              if (firstError is List && firstError.isNotEmpty) {
+                msg = firstError.first.toString();
+              } else {
+                msg = firstError.toString();
+              }
+            }
+          } else if (data['errors'] is String) {
+            msg = data['errors'];
+          }
+        }
+        
+        setState(() => _errorMessage = msg);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = "Connection error. Please try again.");
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
   /// --- Password Field Builder ---
   Widget _buildPasswordField({
     required String hint,
@@ -210,43 +310,46 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
   /// --- Create Button Builder ---
   Widget _buildCreateButton(BuildContext context, double scale) {
     return GestureDetector(
-      onTap: () {
-        if (_newPasswordController.text.isEmpty || _confirmPasswordController.text.isEmpty) {
-          setState(() => _errorMessage = "Please fill in all fields");
-        } else if (_newPasswordController.text != _confirmPasswordController.text) {
-          setState(() => _errorMessage = "Passwords do not match");
-        } else {
-          // Success Navigation
-          Navigator.push(context, MaterialPageRoute(builder: (context) => const LoginScreen()));
-        }
-      },
+      onTap: _isLoading ? null : _handleCreatePassword,
       child: Container(
         width: double.infinity,
         height: 52 * scale,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF2563EB), Color(0xFF3B82F6)],
+          gradient: LinearGradient(
+            colors: _isLoading
+                ? [const Color(0xFF93C5FD), const Color(0xFF60A5FA)]
+                : const [Color(0xFF2563EB), Color(0xFF3B82F6)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(12 * scale),
           boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2563EB).withOpacity(0.25),
-              blurRadius: 15 * scale,
-              offset: Offset(0, 6 * scale),
-            )
+            if (!_isLoading)
+              BoxShadow(
+                color: const Color(0xFF2563EB).withOpacity(0.25),
+                blurRadius: 15 * scale,
+                offset: Offset(0, 6 * scale),
+              )
           ],
         ),
         child: Center(
-          child: Text(
-            'Create Password',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 16 * scale,
-            ),
-          ),
+          child: _isLoading
+              ? SizedBox(
+                  height: 24 * scale,
+                  width: 24 * scale,
+                  child: const CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2.5,
+                  ),
+                )
+              : Text(
+                  'Create Password',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16 * scale,
+                  ),
+                ),
         ),
       ),
     );
